@@ -236,9 +236,11 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 
 **2026-10-24：YT ScrollShot 1.7.1 已提交审核，后台状态「正在审阅」。** 后台提示预计 7 个工作日反馈；审核通过前尚未正式上架，商店安装链接仍待生成。
 
+**2026-12-10：YT ScrollShot 1.7.2 已提交审核。** 本次修复“跳过开头高度”时偶发的滚动间隙失败（首帧起点自适应 + 间隙重试），支持链接新增本仓库地址，隐私政策与支持 URL 迁移到本仓库。
+
 - 分类：高效工作；可见性：公开；覆盖全部 241 个市场及未来新增市场。
 - 九种语言的商店说明均已完成，并配置 `icons/icon-512.png` 与 3 张 1280×800 宣传截图。
-- 隐私政策：[公开政策文件](https://github.com/YouYuHub/Ytools/blob/main/docs/privacy-YT-ScrollShot.md)。已明确截图内容及当前页标题、URL 仅在本机处理，自愿支持作者不解锁功能、扩展不处理付款。
+- 隐私政策：[公开政策文件](https://github.com/YouYuHub/scroll_screenshot/blob/main/store/privacy-YT-ScrollShot.md)。已明确截图内容及当前页标题、URL 仅在本机处理，自愿支持作者不解锁功能、扩展不处理付款。
 - 产品 ID：`05fe0e2e-7ab7-4c72-b45f-5333783246ca`；Microsoft Store ID：`0RDCKBQWNQCR`；CRX ID：`baepogmjpmlgaefgiaiheioefombdkkk`。
 - [合作伙伴中心](https://partner.microsoft.com/zh-cn/dashboard/microsoftedge/05fe0e2e-7ab7-4c72-b45f-5333783246ca/packages/dashboard) 可查询最新状态。
 

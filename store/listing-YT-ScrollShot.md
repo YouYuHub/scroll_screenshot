@@ -1,6 +1,6 @@
 # YT ScrollShot — Edge 商店上架文案（直接粘贴）
 
-> 版本：1.7.1｜名称：YT ScrollShot｜已含繁體中文，共九语种
+> 版本：1.7.2｜名称：YT ScrollShot｜已含繁體中文，共九语种
 
 ---
 
@@ -83,4 +83,4 @@ Productivity / Screenshot / Browsing
 - MV3, permissions: activeTab (read/capture current page only after click), scripting (inject scroll detection), storage (save options/job metadata). No host_permissions, no remote code, no analytics.
 - All images stitched locally via Canvas, download via browser download. Test with any long article + chat layout. For file:// testing, enable “Allow access to file URLs”.
 - 9 locales bundled in lib/i18n-data.js, no network translation.
-- Version 1.7.1 includes a collapsed optional author-support section. Payment images are packaged locally; outbound links open only on user click. No purchase is required, no paid features are gated, and the extension does not execute payment transactions or collect financial information.
+- Version 1.7.2 includes a collapsed optional author-support section. Payment images are packaged locally; outbound links open only on user click. No purchase is required, no paid features are gated, and the extension does not execute payment transactions or collect financial information.

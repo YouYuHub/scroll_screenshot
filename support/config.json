@@ -9,6 +9,10 @@
     {
       "label": { "zh-CN": "Ytools · GitHub", "zh-TW": "Ytools · GitHub", "en": "Ytools · GitHub", "ja": "Ytools · GitHub", "hi": "Ytools · GitHub", "es": "Ytools · GitHub", "pt-BR": "Ytools · GitHub", "fr": "Ytools · GitHub", "ru": "Ytools · GitHub" },
       "url": "https://github.com/YouYuHub/Ytools"
+    },
+    {
+      "label": { "zh-CN": "YT ScrollShot · GitHub", "zh-TW": "YT ScrollShot · GitHub", "en": "YT ScrollShot · GitHub", "ja": "YT ScrollShot · GitHub", "hi": "YT ScrollShot · GitHub", "es": "YT ScrollShot · GitHub", "pt-BR": "YT ScrollShot · GitHub", "fr": "YT ScrollShot · GitHub", "ru": "YT ScrollShot · GitHub" },
+      "url": "https://github.com/YouYuHub/scroll_screenshot"
     }
   ]
 }
