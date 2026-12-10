@@ -2,13 +2,13 @@
   "productId": "05fe0e2e-7ab7-4c72-b45f-5333783246ca",
   "storeId": "0RDCKBQWNQCR",
   "crxId": "baepogmjpmlgaefgiaiheioefombdkkk",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "packagePath": "C:\\Users\\Administrator\\Desktop\\front_end_study\\browser_expand\\scroll_screenshot\\dist\\yt-scrollshot-edge.zip",
-  "packageSha256": "89AB2F3A9CE05BCD1F58413780391CEBA3296947F895D11CCC6CFD1D2B75CD0E",
-  "packageBytes": 527705,
+  "packageSha256": "1638222C87ABFB5F1885EC0636C1170575C3369278C59C9453C7A6CEA755226D",
+  "packageBytes": 528856,
   "dashboardUrl": "https://partner.microsoft.com/zh-cn/dashboard/microsoftedge/05fe0e2e-7ab7-4c72-b45f-5333783246ca/packages/dashboard",
-  "privacyPolicyUrl": "https://github.com/YouYuHub/Ytools/blob/main/docs/privacy-YT-ScrollShot.md",
-  "privacyCommit": "5f09bf2acc2830ce88ce64d6cc6b1b455a4ef313",
+  "privacyPolicyUrl": "https://github.com/YouYuHub/scroll_screenshot/blob/main/store/privacy-YT-ScrollShot.md",
+  "supportUrl": "https://github.com/YouYuHub/scroll_screenshot/issues",
   "status": "In review",
   "validatedPackage": true,
   "visibility": "Public",
@@ -30,8 +30,9 @@
     "ru"
   ],
   "pendingListingVerification": [],
-  "submittedDate": "2026-10-24",
+  "submittedDate": "2026-12-10",
   "observedPortalStatus": "正在审阅",
   "portalExpectedFeedback": "7 business days",
-  "evidenceScreenshot": "store/submission-review-2026-10-24.jpg"
+  "evidenceScreenshot": "store/submission-review-2026-10-24.jpg",
+  "previousVersion": "1.7.1 (Live)"
 }
