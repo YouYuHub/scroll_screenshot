@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "YT ScrollShot",
+    "description": "Extension name shown in the browser and store"
+  },
+  "extensionDescription": {
+    "message": "ワンクリックで全ページのスクロール撮影。ページ全体や内部領域を自動検出し、ローカルでPNGに結合。",
+    "description": "Short description, max 132 characters"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "YT ScrollShot",
+    "description": "Extension name shown in the browser and store"
+  },
+  "extensionDescription": {
+    "message": "One-click scrolling screenshots: auto-detect page & inner areas, stitch locally to lossless PNG.",
+    "description": "Short description, max 132 characters"
+  }
+}

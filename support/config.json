@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "intro": "",
+  "images": [
+    { "src": "images/alipay-QR-code-for-payment.jpg", "label": { "zh-CN": "支付宝", "zh-TW": "支付寶", "en": "Alipay", "ja": "Alipay", "hi": "Alipay", "es": "Alipay", "pt-BR": "Alipay", "fr": "Alipay", "ru": "Alipay" } },
+    { "src": "images/paypal-QR-code-for-payment.png", "label": { "zh-CN": "PayPal（美元）", "zh-TW": "PayPal（美元）", "en": "PayPal (USD)", "ja": "PayPal（米ドル）", "hi": "PayPal (USD)", "es": "PayPal (USD)", "pt-BR": "PayPal (USD)", "fr": "PayPal (USD)", "ru": "PayPal (USD)" } }
+  ],
+  "links": [
+    {
+      "label": { "zh-CN": "Ytools · GitHub", "zh-TW": "Ytools · GitHub", "en": "Ytools · GitHub", "ja": "Ytools · GitHub", "hi": "Ytools · GitHub", "es": "Ytools · GitHub", "pt-BR": "Ytools · GitHub", "fr": "Ytools · GitHub", "ru": "Ytools · GitHub" },
+      "url": "https://github.com/YouYuHub/Ytools"
+    }
+  ]
+}

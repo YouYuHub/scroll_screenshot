@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>多区域聊天布局测试</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font:14px system-ui;color:#153e35}#layout{display:grid;grid-template-columns:220px minmax(0,1fr) 180px;height:100vh;gap:8px;background:#e6eee9}aside{overflow:auto;min-height:0;background:#edf2ff}main{display:flex;flex-direction:column;min-height:0;min-width:0;background:white}header{height:64px;flex-shrink:0;padding:20px;background:#143f35;color:white}#chat{flex:1;min-height:0;overflow:hidden;position:relative}.message{height:100px;padding:20px 24px;overflow:hidden}.history-row{height:80px;padding:20px;background:#dae4ff}.history-row:nth-child(even){background:#c3d4fb}#composer{height:84px;flex-shrink:0;padding:22px;border-top:1px solid #cadbd1;background:#f4f8f5}#inspector{overflow-y:auto;min-height:0;background:#f9e9cf}#inspector>div{height:70px;padding:16px}.code{margin:0;height:72px;width:220px;overflow:auto;background:#123;color:white;font:12px monospace}#shadow-host{position:fixed;right:12px;bottom:12px;width:154px;height:154px;background:#f4d3e1;border:2px solid #864768;padding:10px}.body-mode{height:calc(100vh - 60px);overflow-y:auto}.body-mode #layout{display:none}.body-row{height:100px;padding:20px;background:#c9edd9}.body-row:nth-child(even){background:#b2d8c4}
+</style></head><body><div id="layout">
+<aside id="history" aria-label="历史会话列表"></aside>
+<main><header>聊天主体 · 外层文档不滚动</header><div id="chat" role="log" aria-label="聊天记录"></div><div id="composer">输入区（不应出现在区域长图中）</div></main>
+<section id="inspector" aria-label="窄列工具面板"></section>
+</div><div id="shadow-host"></div>
+<script>
+window.pageClicks=0;document.addEventListener('click',()=>window.pageClicks++);
+const colors=['#d5e8ff','#f9dac1','#d5f3d7','#f5d2e7','#dcd6fb','#f5edbd'];
+const chat=document.getElementById('chat');
+function message(index){return `<div class="message" data-index="${index}" style="background:${colors[index%6]}">消息 ${index+1} / 30${index===0?'<button id="page-action">页面原有按钮</button><pre class="code" id="code">'+Array.from({length:30},(_,i)=>'代码行 '+i).join('\n')+'</pre>':''}</div>`;}
+function renderVirtual(){const first=Math.max(0,Math.floor(chat.scrollTop/100)-1);const last=Math.min(30,first+Math.ceil(chat.clientHeight/100)+3);chat.innerHTML=`<div style="height:${first*100}px"></div>`+Array.from({length:last-first},(_,i)=>message(first+i)).join('')+`<div style="height:${(30-last)*100}px"></div>`;}
+if(new URLSearchParams(location.search).has('virtual')){chat.addEventListener('scroll',renderVirtual);renderVirtual();}else{chat.innerHTML=Array.from({length:30},(_,i)=>message(i)).join('');}
+chat.addEventListener('wheel',event=>{chat.scrollTop+=event.deltaY;event.preventDefault();},{passive:false});
+document.getElementById('history').innerHTML=Array.from({length:24},(_,i)=>`<div class="history-row">会话 ${i+1}</div>`).join('');
+document.getElementById('inspector').innerHTML=Array.from({length:20},(_,i)=>`<div>工具 ${i+1}</div>`).join('');
+const shadow=document.getElementById('shadow-host').attachShadow({mode:'open'});shadow.innerHTML='<style>*{box-sizing:border-box}#feed{height:130px;overflow:auto;font:12px system-ui}.item{height:60px;background:#efd3ed;padding:12px}</style><div id="feed" aria-label="Shadow 工具列表">'+Array.from({length:15},(_,i)=>`<div class="item">Shadow ${i+1}</div>`).join('')+'</div>';
+if(new URLSearchParams(location.search).has('body')){document.body.className='body-mode';document.getElementById('shadow-host').remove();document.body.insertAdjacentHTML('beforeend',Array.from({length:22},(_,i)=>`<div class="body-row">Body 滚动行 ${i+1}</div>`).join(''));}
+</script></body></html>

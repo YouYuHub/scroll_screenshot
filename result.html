@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="styles.css"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><title data-i18n="resultTitle">Capture result · YT ScrollShot</title></head>
+<body class="result-page">
+  <header class="brand"><img class="brand-icon" src="icons/icon-128.png" width="44" height="44" alt=""><div class="brand-name"><strong>YT ScrollShot</strong><span class="eyebrow" data-i18n="brand">PAGE CAPTURE · EDGE</span></div><label class="language-control"><span class="sr-only" data-i18n="language">Display language</span><select id="language" data-i18n-aria-label="language"><option value="auto">Auto</option></select></label></header>
+  <main class="result-main">
+    <div class="result-heading"><div><span class="kicker" data-i18n="kicker">CAPTURE YOUR ENTIRE PAGE</span><h1 id="heading" data-i18n="collecting">Collecting the page.</h1><p class="muted result-title" id="pageTitle" data-i18n="preparing">Preparing capture…</p></div>
+      <div class="actions"><button id="cancel" class="secondary" data-i18n="cancel">Cancel capture</button><a id="download" class="primary" hidden data-i18n="save">Save PNG ↗</a></div>
+    </div>
+    <section class="progress-card" aria-live="polite"><div class="progress-top"><span id="status" data-i18n="prepareArea">Preparing the scroll area</span><span id="progressText">0%</span></div><div class="progress-track"><div id="progress" class="progress-fill"></div></div><p class="progress-note" id="note" data-i18n="resultNote">Keep the source tab selected. This page opens when capture completes.</p></section>
+    <div class="preview-shell" id="preview"><p class="empty-preview" id="placeholder" data-i18n="placeholder">Page frames will be stitched here</p><canvas id="canvas" hidden></canvas></div>
+    <p id="metadata" class="result-meta"></p>
+    <details id="authorSupport" class="support-panel">
+      <summary><span aria-hidden="true" class="support-heart">♡</span><span data-i18n="supportTitle">Support the author</span></summary>
+      <div class="support-content"></div>
+    </details>
+  </main><script type="module" src="result.js"></script>
+</body></html>

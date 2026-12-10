@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>根裁切与可调侧栏测试</title>
+<style>
+*{box-sizing:border-box}html{margin:0}body{margin:0;overflow:hidden;font:14px system-ui;color:#153e35}#app{position:absolute;inset:0;display:flex;overflow:hidden;background:white}#side-shell{width:520px;min-width:180px;max-width:65vw;resize:horizontal;overflow:hidden;position:relative;flex:none;display:flex;flex-direction:column}nav{display:flex;flex-direction:column;min-height:0;flex:1}header{height:60px;flex:none;background:#143f35;color:white;padding:16px}#history{overflow-x:hidden;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin}#history .row{height:80px;padding:12px;background:#dae4ff}#history .row:nth-child(even){background:#c3d4fb}#main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}#chat{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;position:relative}.message{height:120px;padding:20px;background:#d5e8ff}.message:nth-child(even){background:#d5f3d7}footer{height:75px;flex:none;padding:20px;background:#edf3ef}.scrolled #history{scrollbar-width:none}.contents{display:contents;overflow:hidden}
+</style></head><body><div id="root"><div id="app">
+<aside id="side-shell"><header>可调宽度的侧边栏</header><nav aria-label="聊天记录"><div id="history" aria-label="历史列表"></div></nav><footer>侧边栏底栏</footer></aside>
+<div id="main"><header>聊天标题</header><div class="contents"><div id="chat" role="log" aria-label="聊天正文"></div></div><footer>输入区</footer></div>
+</div></div><script>
+const query=new URLSearchParams(location.search);
+if(query.has('sidebar')){document.documentElement.style.height='100%';document.body.style.height='100%';document.documentElement.style.overflow='hidden';}
+const history=document.getElementById('history');
+history.innerHTML=Array.from({length:35},(_,i)=>`<div class="row">历史会话 ${i+1}</div>`).join('');
+document.getElementById('chat').innerHTML=Array.from({length:30},(_,i)=>`<article class="message">聊天正文 ${i+1}</article>`).join('');
+if(query.has('sidebar'))history.addEventListener('scroll',()=>{if(history.scrollTop>400)document.body.classList.add('scrolled');});
+</script></body></html>

@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "YT ScrollShot",
+    "description": "Extension name shown in the browser and store"
+  },
+  "extensionDescription": {
+    "message": "一鍵滾動長截圖：自動辨識整頁與聊天區/側欄，本機拼接無損PNG，免上傳。",
+    "description": "Short description, max 132 characters"
+  }
+}

@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>底部完成与停滞恢复测试</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font:14px system-ui}#clip{position:absolute;left:30px;top:45px;width:520px;height:251.333333px;overflow:hidden}#pane{position:relative;width:520px;height:252.333333px;overflow:auto;background:#d5e8ff}article{height:80px;padding:15px;background:#d5e8ff}article:nth-child(even){background:#d5f3d7}#tail{height:8px;background:#ff00ff}#block{position:absolute;left:600px;top:45px;padding:20px}
+</style></head><body><nav><div id="clip"><div id="pane" aria-label="历史记录"></div></div></nav><div id="block">底部舍入、延迟追加、提前停滞</div><script>
+const pane=document.getElementById('pane');pane.innerHTML=Array.from({length:24},(_,i)=>`<article>会话 ${i+1}</article>`).join('')+'<div id="tail"></div>';
+const query=new URLSearchParams(location.search);
+if(query.has('growth')){let queued=false;pane.addEventListener('scroll',()=>{if(!queued&&pane.scrollTop+pane.clientHeight>=pane.scrollHeight-2){queued=true;setTimeout(()=>{pane.insertAdjacentHTML('beforeend','<article id="late" style="height:160px;background:#f9dac1">底部追加内容</article><div style="height:8px;background:#ff00ff"></div>');},650);}});}
+if(query.has('stuck'))pane.addEventListener('scroll',()=>{if(pane.scrollTop>0)pane.scrollTop=0;});
+</script></body></html>

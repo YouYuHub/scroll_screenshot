@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "YT ScrollShot",
+    "description": "Extension name shown in the browser and store"
+  },
+  "extensionDescription": {
+    "message": "एक क्लिक में स्क्रॉलिंग स्क्रीनशॉट। पूरा पेज और भीतरी क्षेत्र स्वतः पहचानकर लोकल में PNG बनाता है।",
+    "description": "Short description, max 132 characters"
+  }
+}

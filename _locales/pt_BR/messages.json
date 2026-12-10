@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "YT ScrollShot",
+    "description": "Extension name shown in the browser and store"
+  },
+  "extensionDescription": {
+    "message": "Capturas com rolagem em um clique: detecta a página e as áreas internas e une tudo em um PNG local.",
+    "description": "Short description, max 132 characters"
+  }
+}

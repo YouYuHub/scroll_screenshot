@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="styles.css"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><title>YT ScrollShot</title></head>
+<body class="popup">
+  <header class="brand"><img class="brand-icon" src="icons/icon-128.png" width="44" height="44" alt=""><div class="brand-name"><strong>YT ScrollShot</strong><span class="eyebrow" data-i18n="brand">PAGE CAPTURE · EDGE</span></div><label class="language-control"><span class="sr-only" data-i18n="language">Display language</span><select id="language" data-i18n-aria-label="language"><option value="auto">Auto</option></select></label></header>
+  <main>
+    <h1 data-i18n="title">Capture the whole page in one image.</h1>
+    <p class="muted" id="pageTitle" data-i18n="reading">Reading the current page…</p>
+    <section class="card">
+      <div class="section-title"><label for="target" data-i18n="target">Capture area</label><button class="text-button" id="rescan" data-i18n="rescan">Scan again</button></div>
+      <select id="target" disabled><option data-i18n="scanning">Finding scrollable areas…</option></select>
+      <div class="region-info"><span id="dimensions">—</span><button class="text-button" id="highlight" disabled data-i18n="highlight">Highlight on page</button></div>
+      <p id="regionSummary" class="region-summary" data-i18n="finding">Looking for scrollable areas…</p>
+      <button id="pick" class="pick-button" disabled><span data-i18n="pick">Pick an area on the page</span><span aria-hidden="true">⌖</span></button>
+    </section>
+    <details class="card advanced">
+      <summary><span class="summary-title" data-i18n="settings">Capture settings</span><span data-i18n="settingsHint">Quality, range and hiding</span></summary>
+      <div class="options">
+      <div class="form-row"><label for="delay" data-i18n="delay">Wait per frame</label><select id="delay"><option value="450" data-i18n="delayStandard">Standard · 450 ms</option><option value="1000" data-i18n="delaySlow">Slow pages · 1 s</option><option value="2000" data-i18n="delayComplex">Complex pages · 2 s</option></select></div>
+      <div class="form-row"><label for="scale" data-i18n="quality">Output quality</label><select id="scale"><option value="1" data-i18n="standard">Standard · 1×</option><option value="1.5" data-i18n="fine">Fine · 1.5×</option><option value="2" data-i18n="high">High · 2×</option></select></div>
+      <div class="form-row"><label for="startOffset" data-i18n="startOffset">Skip from top</label><input id="startOffset" type="number" min="0" max="10000000" step="1" value="0" aria-describedby="rangeHint"></div>
+      <div class="form-row"><label for="rangeMode" data-i18n="rangeMode">Capture range</label><select id="rangeMode"><option value="length" data-i18n="lengthMode">Limit maximum length</option><option value="end" data-i18n="endMode">Set end position</option></select></div>
+      <div class="form-row" id="lengthRow"><label for="maxHeight" data-i18n="maxHeight">Maximum length</label><input id="maxHeight" type="number" min="1" max="1000000" step="1" value="30000" aria-describedby="rangeHint"></div>
+      <div class="form-row" id="endRow" hidden><label for="endOffset" data-i18n="endOffset">End position</label><input id="endOffset" type="number" min="1" max="10000000" step="1" value="30000" aria-describedby="rangeHint"></div>
+      <p class="setting-hint" id="rangeHint"></p>
+      <label class="check-row"><input type="checkbox" id="hideFloating" checked><span data-i18n="hideFloating">Hide chat inputs, jump buttons and floating bars</span></label>
+      <label class="check-row"><input type="checkbox" id="preload"><span data-i18n="preload">Scroll first to load lazy images</span></label>
+      <label class="check-row"><input type="checkbox" id="customHideEnabled"><span data-i18n="customHide">Hide blocks with CSS selectors</span></label>
+      <div id="customHidePanel" hidden>
+        <label class="setting-label" for="customHideSelectors" data-i18n="selectorsLabel">Hide selectors · saved for this website</label>
+        <textarea id="customHideSelectors" rows="4" maxlength="8000" spellcheck="false" placeholder=".chat-input&#10;#jump-button, .floating-toolbar&#10;aside .advertisement" aria-describedby="selectorHint"></textarea>
+        <p class="setting-hint" id="selectorHint" data-i18n="selectorHint">One selector per line; comma lists are supported. Matching blocks keep their layout space.</p>
+        <button id="checkSelectors" class="text-button" type="button" data-i18n="checkSelectors">Check matching elements</button><span id="selectorStatus" class="setting-hint" role="status"></span>
+      </div>
+      </div>
+    </details>
+    <div id="notice" class="notice" role="status" aria-live="polite" data-i18n="notice">Keep the source tab selected during capture.</div>
+    <button id="start" class="primary" disabled><span class="button-label" data-i18n="start">Start capture</span><span aria-hidden="true">↗</span></button>
+    <button id="cancel" class="danger" hidden data-i18n="cancelCurrent">Cancel current capture</button>
+    <footer data-i18n="footer">Auto detection · Overlap stitching · Lossless PNG</footer>
+    <details id="authorSupport" class="support-panel">
+      <summary><span aria-hidden="true" class="support-heart">♡</span><span data-i18n="supportTitle">Support the author</span></summary>
+      <div class="support-content"></div>
+    </details>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body></html>

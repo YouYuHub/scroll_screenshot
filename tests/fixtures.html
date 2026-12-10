@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>ScrollShot 测试页面</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#f6f8f7;color:#163d34}header{padding:25px;background:#123f35;color:#fff;height:110px}h1{margin:0;font-size:24px}p{margin:12px 0}.toolbar{padding:20px;height:100px}button{padding:8px 14px;border:1px solid #a8c9bc;border-radius:6px;cursor:pointer}.row{height:120px;padding:25px;border-bottom:1px solid #ffffff70}.fixed{position:fixed;right:20px;bottom:20px;background:#e09842;padding:15px;z-index:9}.sticky{position:sticky;top:0;background:#132c39;color:white;padding:14px;height:48px;z-index:3}#nested{margin:20px 70px;width:calc(100% - 140px);height:480px;overflow:auto;border:4px solid #214c41;scroll-behavior:smooth;scroll-snap-type:y mandatory}#nested .row{scroll-snap-align:start}body.container{height:100vh;overflow:hidden}body.container #documentRows,body.container #sticky{display:none}body:not(.container) #nested{display:none}#late{height:120px;background:#abddc5;padding:25px}
+</style></head><body>
+<header><h1>ScrollShot 自动化验证页</h1><p>连续色带、内部滚动区域、固定栏与懒加载</p></header>
+<div class="toolbar"><button id="mode">切换内部滚动容器</button> <button id="append">添加尾部内容</button></div>
+<div class="sticky" id="sticky">吸顶栏 · 默认截图时隐藏</div>
+<div id="documentRows"></div><div id="nested" aria-label="测试内部滚动区域"></div><div class="fixed">悬浮工具 · 截图时隐藏</div>
+<script>
+const colors=['#d5e8ff','#f9dac1','#d5f3d7','#f5d2e7','#dcd6fb','#f5edbd'];
+for(const id of ['documentRows','nested']){const root=document.getElementById(id);for(let i=0;i<27;i++){const row=document.createElement('div');row.className='row';row.style.background=colors[i%colors.length];row.dataset.index=i;row.textContent=`${String(i+1).padStart(2,'0')} / 27 — ${id} — 连续内容校验行`;root.append(row);}}
+document.getElementById('mode').onclick=()=>document.body.classList.toggle('container');
+document.getElementById('append').onclick=()=>{const el=document.createElement('div');el.id='late';el.textContent='动态追加的尾部内容';document.getElementById(document.body.classList.contains('container')?'nested':'documentRows').append(el);};
+if(new URLSearchParams(location.search).has('container'))document.body.classList.add('container');
+if(new URLSearchParams(location.search).has('lazy')){let done=false;addEventListener('scroll',()=>{if(!done&&scrollY>1500){done=true;document.getElementById('append').click();}});}
+</script></body></html>
