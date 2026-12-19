@@ -2,10 +2,10 @@
   "productId": "05fe0e2e-7ab7-4c72-b45f-5333783246ca",
   "storeId": "0RDCKBQWNQCR",
   "crxId": "baepogmjpmlgaefgiaiheioefombdkkk",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "packagePath": "C:\\Users\\Administrator\\Desktop\\front_end_study\\browser_expand\\scroll_screenshot\\dist\\yt-scrollshot-edge.zip",
-  "packageSha256": "050F0B44420AC769E122AABABA4EE114C0A4330341712C606A5D9695C2B9EF2D",
-  "packageBytes": 534694,
+  "packageSha256": "6DC341007631BB5F27F98E497C3AF28C43DFA63D40F61B93FB3CE716566378F3",
+  "packageBytes": 536436,
   "dashboardUrl": "https://partner.microsoft.com/zh-cn/dashboard/microsoftedge/05fe0e2e-7ab7-4c72-b45f-5333783246ca/packages/dashboard",
   "privacyPolicyUrl": "https://github.com/YouYuHub/scroll_screenshot/blob/main/store/privacy-YT-ScrollShot.md",
   "supportUrl": "https://github.com/YouYuHub/scroll_screenshot/issues",
@@ -34,5 +34,5 @@
   "observedPortalStatus": "正在审阅",
   "portalExpectedFeedback": "7 business days",
   "evidenceScreenshot": "store/submission-review-2026-10-24.jpg",
-  "previousVersion": "1.7.2 (Live)"
+  "previousVersion": "1.8.0 (In review, superseded by 1.8.1)"
 }
