@@ -87,13 +87,25 @@ try {
     const box = await source.locator('#pane').boundingBox();
     await source.mouse.click(box.x + 60, box.y + 103);
     await source.waitForTimeout(300);
-    await source.keyboard.press('s');
+    // Closed shadow DOM cannot be reached by Playwright locators; click the
+    // start button by coordinates (bar is 560px wide, centered, at top:12px
+    // in the 1100px test viewport — this also reproduces the real user path).
+    await source.mouse.click(330, 132);
     await controller.waitForFunction(async () => (await chrome.storage.session.get('rangeSelection')).rangeSelection?.startValue != null, null, { polling: 100, timeout: 15000 });
     const sel = await controller.evaluate(async () => (await chrome.storage.session.get('rangeSelection')).rangeSelection);
     assert.ok(sel.startValue >= 225 && sel.startValue <= 250, `startValue ${sel.startValue}`);
+    await source.keyboard.press('Enter');
+    await source.waitForFunction(() => !document.querySelector('[data-scrollshot-ui="range-picker"]'), null, { polling: 100 });
+    // Keyboard path still works: reopen, press E to store the viewport top as end.
+    await request('rangePick', { tabId: args.tabId, targetId: args.targetId });
+    await source.waitForFunction(() => !!document.querySelector('[data-scrollshot-ui="range-picker"]'), null, { polling: 100 });
+    await source.keyboard.press('e');
+    await controller.waitForFunction(async () => (await chrome.storage.session.get('rangeSelection')).rangeSelection?.endValue != null, null, { polling: 100, timeout: 15000 });
+    const sel2 = await controller.evaluate(async () => (await chrome.storage.session.get('rangeSelection')).rangeSelection);
+    assert.equal(Math.round(sel2.endValue), 137);
     await source.keyboard.press('Escape');
     await source.waitForFunction(() => !document.querySelector('[data-scrollshot-ui="range-picker"]'), null, { polling: 100 });
-    console.log(`PASS range picker click + S stores start ${sel.startValue} (expected ~237) and Esc closes the bar`);
+    console.log(`PASS range picker marker + button click stores start ${sel.startValue}, Enter finishes, E stores end ${sel2.endValue}, Esc closes`);
   }
   {
     const args = await prepare();

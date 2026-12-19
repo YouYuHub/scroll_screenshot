@@ -267,7 +267,10 @@
     for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup']) removeEventListener(type, rangeBarBlock, true);
   }
   function rangeBarBlock(event) {
-    if (event.composedPath().some(node => node?.dataset?.scrollshotRangeBar)) return;
+    // The bar lives in a closed shadow root: composedPath() seen from outside
+    // exposes only the host element, never the bar/buttons inside it. Match
+    // the host instead of looking for the bar's own dataset marker.
+    if (rangePicker && event.composedPath().includes(rangePicker.host)) return;
     pickerBlock(event);
   }
   function paintRangeBar() {
@@ -305,16 +308,23 @@
   }
   function rangeBarClick(event) {
     if (!rangePicker || event.button !== 0) return;
-    if (event.composedPath().some(node => node?.dataset?.scrollshotRangeBar)) return;
+    if (event.composedPath().includes(rangePicker.host)) return;
     pickerBlock(event);
     const { el, targetId } = rangePicker;
     const rect = targetId === 'document' ? { x: 0, y: 0, width: innerWidth, height: innerHeight } : visibleRect(el);
     rangePicker.marker = Math.min(el.scrollHeight, Math.max(0, el.scrollTop + event.clientY - rect.y));
     paintRangeBar();
   }
+  function finishRange() {
+    if (!rangePicker) return;
+    endRangePicker();
+    chrome.runtime.sendMessage({ destination: 'background', command: 'rangeFinished' }).catch(() => {});
+  }
   function rangeBarKey(event) {
     if (!rangePicker) return;
-    if (event.key === 'Escape') { pickerBlock(event); endRangePicker(); }
+    if (event.key === 'Escape') { pickerBlock(event); endRangePicker(); return; }
+    if (event.target?.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (event.key === 'Enter') finishRange();
     else if (event.key === 's' || event.key === 'S') assignRange('start');
     else if (event.key === 'e' || event.key === 'E') assignRange('end');
   }
@@ -362,8 +372,11 @@
       return button;
     };
     const startBtn = makeButton();
+    startBtn.dataset.scrollshotRangeAction = 'start';
     const endBtn = makeButton();
+    endBtn.dataset.scrollshotRangeAction = 'end';
     const doneBtn = makeButton();
+    doneBtn.dataset.scrollshotRangeAction = 'done';
     row.append(startBtn, endBtn, doneBtn);
     bar.append(title, readout, markerLabel, track, row);
     const line = document.createElement('div');
@@ -374,18 +387,15 @@
       timer: setTimeout(endRangePicker, 120000) };
     const paintLabels = () => {
       title.textContent = i18n.translate(language, 'rangeBarTitle');
-      startBtn.textContent = i18n.translate(language, 'setAsStart');
-      endBtn.textContent = i18n.translate(language, 'setAsEnd');
-      doneBtn.textContent = i18n.translate(language, 'rangeFinish');
+      startBtn.textContent = `${i18n.translate(language, 'setAsStart')} (S)`;
+      endBtn.textContent = `${i18n.translate(language, 'setAsEnd')} (E)`;
+      doneBtn.textContent = `${i18n.translate(language, 'rangeFinish')} (Enter)`;
     };
     rangePicker.paintLabels = paintLabels;
     paintLabels();
     startBtn.addEventListener('click', () => assignRange('start'));
     endBtn.addEventListener('click', () => assignRange('end'));
-    doneBtn.addEventListener('click', () => {
-      endRangePicker();
-      chrome.runtime.sendMessage({ destination: 'background', command: 'rangeFinished' }).catch(() => {});
-    });
+    doneBtn.addEventListener('click', finishRange);
     addEventListener('scroll', rangeBarScroll, true);
     addEventListener('click', rangeBarClick, true);
     addEventListener('keydown', rangeBarKey, true);
