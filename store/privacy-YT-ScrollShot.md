@@ -1,6 +1,6 @@
 # YT ScrollShot Privacy Policy
 
-Effective: 2026-10-24 | Version: 1.7.2 | Contact: see Store “Support” / https://github.com/YouYuHub/scroll_screenshot/issues
+Effective: 2026-10-24 | Version: 1.8.0 | Contact: see Store “Support” / https://github.com/YouYuHub/scroll_screenshot/issues
 
 YT ScrollShot is a local-only screenshot tool.
 
@@ -25,7 +25,7 @@ YT ScrollShot is a local-only screenshot tool.
 ---
 # YT ScrollShot 隐私政策（简体中文）
 
-生效：2026-10-24｜版本：1.7.2｜联系：商店“支持”页 / https://github.com/YouYuHub/scroll_screenshot/issues
+生效：2026-10-24｜版本：1.8.0｜联系：商店“支持”页 / https://github.com/YouYuHub/scroll_screenshot/issues
 
 YT ScrollShot 为纯本地截图工具。
 
@@ -50,7 +50,7 @@ YT ScrollShot 为纯本地截图工具。
 ---
 # YT ScrollShot 隱私權政策（繁體中文）
 
-生效：2026-10-24｜版本：1.7.2｜聯絡：商店「支援」頁 / https://github.com/YouYuHub/scroll_screenshot/issues
+生效：2026-10-24｜版本：1.8.0｜聯絡：商店「支援」頁 / https://github.com/YouYuHub/scroll_screenshot/issues
 
 YT ScrollShot 為純本機截圖工具。
 

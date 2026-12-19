@@ -12,6 +12,7 @@
       <div class="region-info"><span id="dimensions">—</span><button class="text-button" id="highlight" disabled data-i18n="highlight">Highlight on page</button></div>
       <p id="regionSummary" class="region-summary" data-i18n="finding">Looking for scrollable areas…</p>
       <button id="pick" class="pick-button" disabled><span data-i18n="pick">Pick an area on the page</span><span aria-hidden="true">⌖</span></button>
+      <button id="rangePick" class="pick-button" disabled><span data-i18n="rangePickBtn">Pick range by scrolling</span><span aria-hidden="true">↕</span></button>
     </section>
     <details class="card advanced">
       <summary><span class="summary-title" data-i18n="settings">Capture settings</span><span data-i18n="settingsHint">Quality, range and hiding</span></summary>
@@ -19,9 +20,10 @@
       <div class="form-row"><label for="delay" data-i18n="delay">Wait per frame</label><select id="delay"><option value="450" data-i18n="delayStandard">Standard · 450 ms</option><option value="1000" data-i18n="delaySlow">Slow pages · 1 s</option><option value="2000" data-i18n="delayComplex">Complex pages · 2 s</option></select></div>
       <div class="form-row"><label for="scale" data-i18n="quality">Output quality</label><select id="scale"><option value="1" data-i18n="standard">Standard · 1×</option><option value="1.5" data-i18n="fine">Fine · 1.5×</option><option value="2" data-i18n="high">High · 2×</option></select></div>
       <div class="form-row"><label for="startOffset" data-i18n="startOffset">Skip from top</label><input id="startOffset" type="number" min="0" max="10000000" step="1" value="0" aria-describedby="rangeHint"></div>
+      <div class="form-row range-actions"><button id="fromCurrent" class="text-button" type="button" data-i18n="fromCurrent" disabled>Use current viewport top</button><button id="previewStart" class="text-button" type="button" data-i18n="locate" disabled>Locate</button></div>
       <div class="form-row"><label for="rangeMode" data-i18n="rangeMode">Capture range</label><select id="rangeMode"><option value="length" data-i18n="lengthMode">Limit maximum length</option><option value="end" data-i18n="endMode">Set end position</option></select></div>
       <div class="form-row" id="lengthRow"><label for="maxHeight" data-i18n="maxHeight">Maximum length</label><input id="maxHeight" type="number" min="1" max="1000000" step="1" value="30000" aria-describedby="rangeHint"></div>
-      <div class="form-row" id="endRow" hidden><label for="endOffset" data-i18n="endOffset">End position</label><input id="endOffset" type="number" min="1" max="10000000" step="1" value="30000" aria-describedby="rangeHint"></div>
+      <div class="form-row" id="endRow" hidden><label for="endOffset" data-i18n="endOffset">End position</label><input id="endOffset" type="number" min="1" max="10000000" step="1" value="30000" aria-describedby="rangeHint"><button id="previewEnd" class="text-button" type="button" data-i18n="locate" disabled>Locate</button></div>
       <p class="setting-hint" id="rangeHint"></p>
       <label class="check-row"><input type="checkbox" id="hideFloating" checked><span data-i18n="hideFloating">Hide chat inputs, jump buttons and floating bars</span></label>
       <label class="check-row"><input type="checkbox" id="preload"><span data-i18n="preload">Scroll first to load lazy images</span></label>

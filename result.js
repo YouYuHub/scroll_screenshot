@@ -9,6 +9,8 @@ const jobId = new URLSearchParams(location.search).get('job');
 const tiles = [];
 let job;
 let cancelled = false;
+let captureActive = false;
+function syncPauseButton(paused) { bindText($('pause'), paused ? 'resumeAction' : 'pauseAction'); }
 let downloadUrl;
 let heartbeat;
 function stopHeartbeat() { clearInterval(heartbeat); heartbeat = null; }
@@ -85,6 +87,7 @@ async function run() {
     }
     if (job.status !== 'running') throw new Error(job.error || '此任务已结束。刷新结果页会释放图片，请重新截图。');
     bindText($('pageTitle'), '{title}', { title: job.title });
+    captureActive = true;
     let meta = await request('prepare');
     // PNG decoding/encoding in a background result tab can take longer than a
     // scroll step. Keep the recovery lease alive while those promises are pending.
@@ -95,6 +98,20 @@ async function run() {
     let start = job.options.startOffset;
     const end = captureEnd(job.options);
     covered = start;
+    async function waitWhilePaused() {
+      for (;;) {
+        assertRunning();
+        const latest = await request('getJob');
+        if (latest?.status !== 'running') throw new Error(latest?.error || '截图已停止。');
+        if (latest.finishRequested) return 'finish';
+        if (!latest.paused) { syncPauseButton(false); return 'go'; }
+        syncPauseButton(true);
+        const target = Math.min(meta?.totalHeight || end, end);
+        const percent = Math.min(89, Math.max(0, (covered - start) / Math.max(1, target - start) * 89));
+        status(m('paused'), percent);
+        await sleep(200);
+      }
+    }
     if (meta.horizontalOverflow) warnings.add(m('horizontal'));
     if (job.options.preload) {
       status(m('preloading'), 0);
@@ -102,6 +119,7 @@ async function run() {
       let previousTop = -1;
       for (let index = 0; index < 24 && top < Math.min(meta.totalHeight, end); index++) {
         assertRunning();
+        if (await waitWhilePaused() === 'finish') throw new Error('尚未截取任何画面，无法在此结束保存。');
         meta = await request('warmup', { top });
         if (reachedBottom(meta, meta.top + meta.crop.height) || meta.top + meta.crop.height >= end - 0.5 ||
             Math.abs(meta.top - previousTop) < 0.01) break;
@@ -114,6 +132,7 @@ async function run() {
     let stoppedByLimit = false;
     let stoppedByRange = false;
     let stoppedByScroll = false;
+    let stoppedByUser = false;
     let complete = false;
     let bottomProbe = false;
     let stalledFrames = 0;
@@ -133,6 +152,11 @@ async function run() {
     }
     for (let index = 0; index < LIMITS.maxFrames; index++) {
       assertRunning();
+      if (await waitWhilePaused() === 'finish') {
+        if (!tiles.length) throw new Error('尚未截取任何画面，无法在此结束保存。');
+        stoppedByUser = true;
+        break;
+      }
       let frame = await captureFrame(top);
       meta = frame.meta;
       assertRunning();
@@ -201,33 +225,40 @@ async function run() {
       }
       top = nextPosition(meta, covered, 80) ?? meta.totalHeight;
     }
-    if (!complete && !stoppedByScroll) stoppedByLimit = true;
+    if (!complete && !stoppedByScroll && !stoppedByUser) stoppedByLimit = true;
     if (stoppedByLimit) warnings.add(m('safetyLimit'));
+    if (stoppedByUser) warnings.add(m('stoppedByUser', { start: Math.round(start).toLocaleString(), covered: Math.round(covered).toLocaleString() }));
     if (stoppedByRange) warnings.add(m(job.options.rangeMode === 'end' ? 'endDone' : 'lengthDone'));
     if (job.options.rangeMode === 'end' && covered < end - 2 && complete) warnings.add(m('shorter'));
     if (job.options.customHideEnabled) warnings.add(meta.customHiddenControls ? m('hiddenCount', { count: meta.customHiddenControls }) : m('noMatches'));
     if (!tiles.length) throw new Error('没有获取到可用的截图。');
     // Release page styles/scroll locks before encoding; canvas work is local to this tab.
     stopHeartbeat();
+    captureActive = false;
     await request('release');
     $('cancel').hidden = true;
+    $('pause').hidden = true;
+    $('finish').hidden = true;
     const size = await render(width, covered - start, job.options.scale, start);
     const frameCount = tiles.length;
     tiles.length = 0;
     if (size.scale < job.options.scale - 0.01) warnings.add(m('scaled'));
-    bindText($('heading'), stoppedByLimit || stoppedByScroll ? 'partial' : start > 0 || stoppedByRange ? 'rangeDone' : 'wholeDone');
+    bindText($('heading'), stoppedByLimit || stoppedByScroll || stoppedByUser ? 'partial' : start > 0 || stoppedByRange ? 'rangeDone' : 'wholeDone');
     status(m('ready'), 100, warnings.size ? m('{messages}', { messages: [...warnings] }) : m('restored'));
     bindText($('metadata'), 'metadata', { width: size.width.toLocaleString(), height: size.height.toLocaleString(), start: Math.round(start).toLocaleString(), end: Math.round(covered).toLocaleString(), mb: (size.bytes / 1024 / 1024).toFixed(2), count: frameCount, scale: size.scale.toFixed(2) });
     await request('finish');
     await request('showResult');
   } catch (error) {
     stopHeartbeat();
+    captureActive = false;
     tiles.length = 0;
     bindText($('heading'), 'failed');
     bindText($('status'), errorMessage(error));
     $('status').classList.add('error-text');
     bindText($('note'), 'failureNote');
     $('cancel').hidden = true;
+    $('pause').hidden = true;
+    $('finish').hidden = true;
     try { await request('finish', { error: error.message }); } catch { /* source or session disappeared */ }
     // Do not steal focus after cancellation or a user-initiated tab switch.
   }
@@ -235,6 +266,24 @@ async function run() {
 $('cancel').addEventListener('click', async () => {
   cancelled = true;
   try { await request('cancel'); } catch { /* task has ended */ }
+});
+$('pause').addEventListener('click', async () => {
+  try { const state = await request('togglePause'); syncPauseButton(!!state?.paused); } catch { /* task has ended */ }
+});
+$('finish').addEventListener('click', async () => {
+  try { await request('finishPartial'); } catch { /* task has ended */ }
+});
+window.addEventListener('keydown', async event => {
+  if (!captureActive || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return;
+  const code = event.code || '';
+  const key = (event.key || '').toLowerCase();
+  if (code === 'KeyY' || key === 'y') {
+    event.preventDefault();
+    try { const state = await request('togglePause'); syncPauseButton(!!state?.paused); } catch { /* task has ended */ }
+  } else if (code === 'KeyE' || key === 'e') {
+    event.preventDefault();
+    try { await request('finishPartial'); } catch { /* task has ended */ }
+  }
 });
 window.addEventListener('beforeunload', () => { if (downloadUrl) URL.revokeObjectURL(downloadUrl); });
 run();

@@ -238,6 +238,8 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 
 **2026-12-10：YT ScrollShot 1.7.2 已提交审核。** 本次修复“跳过开头高度”时偶发的滚动间隙失败（首帧起点自适应 + 间隙重试），支持链接新增本仓库地址，隐私政策与支持 URL 迁移到本仓库。
 
+**2026-12-19：YT ScrollShot 1.8.0 已提交审核。** 新增「从当前视口开始」、位置定位预览、滚动取数浮动条，以及截取中 Ctrl+Shift+Y 暂停/继续、Ctrl+Shift+E 在此结束并保存（结果页同步提供按钮），不再需要估算跳过高度。
+
 - 分类：高效工作；可见性：公开；覆盖全部 241 个市场及未来新增市场。
 - 九种语言的商店说明均已完成，并配置 `icons/icon-512.png` 与 3 张 1280×800 宣传截图。
 - 隐私政策：[公开政策文件](https://github.com/YouYuHub/scroll_screenshot/blob/main/store/privacy-YT-ScrollShot.md)。已明确截图内容及当前页标题、URL 仅在本机处理，自愿支持作者不解锁功能、扩展不处理付款。

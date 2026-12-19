@@ -1,6 +1,6 @@
 {
   "name": "edge-yt-scrollshot",
-  "version": "1.7.2",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "test:bottom": "node tests/bottom.mjs",
     "test:sites": "node tests/sites.mjs",
     "test:ranges": "node tests/ranges.mjs",
+    "test:rangeux": "node tests/range-ux.mjs",
     "test:i18n": "node tests/i18n.mjs",
     "shots": "node scripts/make-store-shots-step1.mjs && node scripts/make-store-shots-step2.mjs"
   },

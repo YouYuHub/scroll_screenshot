@@ -11,6 +11,7 @@ let polling;
 let scanning = false;
 let signature = '';
 let manualSelection;
+let lastRangeAt = 0;
 let loadedSiteKey;
 const settingIds = ['delay', 'scale', 'startOffset', 'rangeMode', 'maxHeight', 'endOffset', 'hideFloating', 'preload', 'customHideEnabled', 'customHideSelectors', 'checkSelectors'];
 function readOptions(ignoreCustom = false) {
@@ -63,6 +64,7 @@ function renderTargets(selected = $('target').value) {
 function setBusy(job) {
   running = job?.status === 'running' ? job : null;
   for (const id of ['rescan', 'target', 'highlight', 'pick']) $(id).disabled = !!running;
+  for (const id of ['fromCurrent', 'previewStart', 'previewEnd', 'rangePick']) $(id).disabled = !!running || !scan;
   updateSettings();
   $('start').disabled = !!running || !scan;
   $('cancel').hidden = !running;
@@ -85,7 +87,8 @@ async function refresh({ quiet = false } = {}) {
       loadedSiteKey = key;
     }
     const next = await request('scan', { tabId: tab.id });
-    const nextSignature = JSON.stringify([next.pageId, next.title, next.targets, next.selectedTargetId]);
+    const rangeSel = (await chrome.storage.session.get('rangeSelection')).rangeSelection;
+    const nextSignature = JSON.stringify([next.pageId, next.title, next.targets, next.selectedTargetId, rangeSel?.updatedAt || 0]);
     if (quiet && nextSignature === signature) return;
     signature = nextSignature;
     scan = next;
@@ -93,6 +96,13 @@ async function refresh({ quiet = false } = {}) {
     bindText($('pageTitle'), '{title}', { title: scan.title || m('currentPage') });
     const manualId = manualSelection?.pageId === scan.pageId && scan.targets.some(item => item.id === manualSelection.targetId) ? manualSelection.targetId : null;
     renderTargets(manualId || scan.selectedTargetId || scan.recommended);
+    if (rangeSel?.tabId === tab.id && rangeSel.pageId === scan.pageId && rangeSel.updatedAt !== lastRangeAt) {
+      lastRangeAt = rangeSel.updatedAt;
+      if (rangeSel.targetId === $('target').value) {
+        if (rangeSel.startValue != null) $('startOffset').value = rangeSel.startValue;
+        if (rangeSel.endValue != null) { $('rangeMode').value = 'end'; $('endOffset').value = rangeSel.endValue; }
+      }
+    }
     setBusy(null);
     updateDimensions();
     if (!quiet) notice(scan.iframeCount ? m('iframeNotice', { count: scan.targets.length }) : m('notice'));
@@ -118,6 +128,28 @@ $('target').addEventListener('change', async () => {
 $('rescan').addEventListener('click', () => refresh());
 $('pick').addEventListener('click', async () => {
   try { await request('pick', { tabId: tab.id }); window.close(); }
+  catch (error) { notice(errorMessage(error), true); }
+});
+$('fromCurrent').addEventListener('click', async () => {
+  try {
+    const target = await request('currentPosition', { tabId: tab.id, pageId: scan.pageId, targetId: $('target').value });
+    const value = Math.max(0, Math.round(target.currentScrollTop || 0));
+    $('startOffset').value = value;
+    updateSettings();
+    notice(m('currentFilled', { value: value.toLocaleString() }));
+  } catch (error) { notice(errorMessage(error), true); }
+});
+async function previewAt(id) {
+  try {
+    const value = Number($(id).value) || 0;
+    await request('previewPosition', { tabId: tab.id, targetId: $('target').value, top: value });
+    notice(m('previewing', { value: value.toLocaleString() }));
+  } catch (error) { notice(errorMessage(error), true); }
+}
+$('previewStart').addEventListener('click', () => previewAt('startOffset'));
+$('previewEnd').addEventListener('click', () => previewAt('endOffset'));
+$('rangePick').addEventListener('click', async () => {
+  try { await request('rangePick', { tabId: tab.id, targetId: $('target').value }); window.close(); }
   catch (error) { notice(errorMessage(error), true); }
 });
 $('highlight').addEventListener('click', async () => {

@@ -77,6 +77,29 @@ async function handle(message, sender) {
       try { await chrome.action.openPopup?.({ windowId: sender.tab.windowId }); } catch { /* optional UI convenience */ }
       return selection;
     }
+    if (message.command === 'togglePause' || message.command === 'finishPartial') {
+      const job = await currentJob();
+      if (!job || message.jobId !== job.id || job.status !== 'running' || sender.tab?.id !== job.tabId) throw new Error('截图任务不存在或已过期。');
+      const updated = { ...job, paused: message.command === 'togglePause' ? !job.paused : job.paused === true,
+        finishRequested: message.command === 'finishPartial' ? true : job.finishRequested === true, updatedAt: Date.now() };
+      await saveJob(updated);
+      return { paused: !!updated.paused, finishRequested: !!updated.finishRequested };
+    }
+    if (message.command === 'rangePicked') {
+      if ((await currentJob())?.status === 'running') throw new Error('截图已开始，请完成后再选择区域。');
+      const selection = await content(sender.tab.id, 'selection', { targetId: message.targetId });
+      if (selection.pageId !== message.pageId || !selection.target) throw new Error('此区域已失效，请重新选择。');
+      const previous = (await chrome.storage.session.get('rangeSelection')).rangeSelection;
+      const base = previous?.tabId === sender.tab.id && previous?.pageId === selection.pageId && previous?.targetId === message.targetId ? previous : {};
+      await chrome.storage.session.set({ rangeSelection: { tabId: sender.tab.id, pageId: selection.pageId, targetId: message.targetId,
+        startValue: message.kind === 'start' ? message.value : base.startValue ?? null,
+        endValue: message.kind === 'end' ? message.value : base.endValue ?? null, updatedAt: Date.now() } });
+      return selection;
+    }
+    if (message.command === 'rangeFinished') {
+      try { await chrome.action.openPopup?.({ windowId: sender.tab.windowId }); } catch { /* optional UI convenience */ }
+      return {};
+    }
     if (message.command === 'escape') {
       const job = await currentJob();
       if (job?.status === 'running' && sender.tab?.id === job.tabId) await finish(job, 'cancelled', '已按 Esc 取消截图。');
@@ -110,6 +133,17 @@ async function handle(message, sender) {
     if (selection.pageId !== message.pageId || !selection.target) throw new Error('此区域已失效，请重新识别。');
     await chrome.storage.session.set({ regionSelection: { tabId: message.tabId, pageId: selection.pageId, targetId: message.targetId } });
     return selection;
+  }
+  if (message.command === 'currentPosition') {
+    const selection = await content(message.tabId, 'selection', { targetId: message.targetId });
+    if (selection.pageId !== message.pageId || !selection.target) throw new Error('此区域已失效，请重新识别。');
+    return selection.target;
+  }
+  if (message.command === 'previewPosition') return await content(message.tabId, 'previewPosition', { targetId: message.targetId, top: message.top });
+  if (message.command === 'rangePick') {
+    const job = await currentJob();
+    if (job?.status === 'running' || starting) throw new Error('请先完成或取消正在进行的截图。');
+    return await content(message.tabId, 'rangePick', { targetId: message.targetId });
   }
   if (message.command === 'highlight') return await content(message.tabId, 'highlight', { targetId: message.targetId });
   if (message.command === 'checkSelectors') return await content(message.tabId, 'validateCustom', { targetId: message.targetId, options: message.options });
@@ -154,6 +188,12 @@ async function handle(message, sender) {
     return {};
   }
   if (job.status !== 'running') throw new Error(job.error || '截图已停止。');
+  if (message.command === 'togglePause' || message.command === 'finishPartial') {
+    const updated = { ...job, paused: message.command === 'togglePause' ? !job.paused : job.paused === true,
+      finishRequested: message.command === 'finishPartial' ? true : job.finishRequested === true, updatedAt: Date.now() };
+    await saveJob(updated);
+    return { paused: !!updated.paused, finishRequested: !!updated.finishRequested };
+  }
   if (message.command === 'heartbeat') {
     if (job.phase !== 'processing') await content(job.tabId, 'keepAlive', { jobId: job.id });
     return {};

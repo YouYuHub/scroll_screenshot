@@ -10,6 +10,7 @@
     if (area === 'local' && changes.displayLanguage) {
       language = i18n.resolveLanguage(changes.displayLanguage.newValue || 'auto', browserLanguages);
       paintPicker();
+      paintRangeBar();
     }
   };
   chrome.storage.onChanged.addListener(languageChanged);
@@ -20,6 +21,8 @@
   let nextTargetId = 1;
   let session = null;
   let picker = null;
+  let rangePicker = null;
+  let previewState = null;
   let highlightTimer;
   let clearHighlight = () => {};
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -84,7 +87,7 @@
       const scrollable = root.scrollHeight > height + 3;
       return { id: 'document', label: scrollable ? '整个网页' : '整个网页（当前视口）',
         kind: 'document', width: document.documentElement.clientWidth, height: root.scrollHeight,
-        viewportHeight: height, scrollable, score: innerWidth * innerHeight * (scrollable ? 0.9 : 0.04) };
+        viewportHeight: height, currentScrollTop: root.scrollTop, scrollable, score: innerWidth * innerHeight * (scrollable ? 0.9 : 0.04) };
     }
     if (!el?.isConnected || el.scrollHeight <= el.clientHeight + 3 ||
         el.clientHeight < (manual ? 24 : 60) || el.clientWidth < (manual ? 40 : 80)) return null;
@@ -110,7 +113,7 @@
     const score = rect.width * rect.height * (main ? 1.35 : 1.05) *
       (1 + Math.min(0.2, Math.log2(el.scrollHeight / el.clientHeight) * 0.025));
     return { id: idFor(el), label: `${name} · ${description(el)}`, detail: description(el), kind, width: el.clientWidth,
-      height: el.scrollHeight, viewportHeight: el.clientHeight, scrollable: true,
+      height: el.scrollHeight, viewportHeight: el.clientHeight, currentScrollTop: el.scrollTop, scrollable: true,
       clipped: rect.height < el.clientHeight - 1 || rect.width < el.clientWidth - 1,
       custom: style.overflowY === 'hidden', score };
   }
@@ -175,6 +178,14 @@
       paintPicker();
     }
   }
+  function showToast(text) {
+    const toast = document.createElement('div');
+    toast.textContent = text;
+    toast.setAttribute('data-scrollshot-ui', 'toast');
+    toast.style.cssText = 'all:initial;position:fixed;z-index:2147483647;top:16px;left:50%;transform:translateX(-50%);padding:14px 20px;border-radius:10px;background:#167e70;color:white;font:14px system-ui;pointer-events:none';
+    document.documentElement.appendChild(toast);
+    setTimeout(() => toast.remove(), 2400);
+  }
   async function pickerClick(event) {
     if (!picker || event.button !== 0) return;
     pickerBlock(event);
@@ -187,17 +198,13 @@
     try {
       const reply = await chrome.runtime.sendMessage({ destination: 'background', command: 'picked', pageId, targetId: info.id });
       if (!reply?.ok) throw new Error(reply?.error || '选择失败，请重新打开扩展。');
-      const toast = document.createElement('div');
-      toast.textContent = i18n.translate(language, 'picked', { label: i18n.regionMessage(info) });
-      toast.setAttribute('data-scrollshot-ui', 'toast');
-      toast.style.cssText = 'all:initial;position:fixed;z-index:2147483647;top:16px;left:50%;transform:translateX(-50%);padding:14px 20px;border-radius:10px;background:#167e70;color:white;font:14px system-ui;pointer-events:none';
-      document.documentElement.appendChild(toast);
-      setTimeout(() => toast.remove(), 2400);
+      showToast(i18n.translate(language, 'picked', { label: i18n.regionMessage(info) }));
     } catch { /* Extension reloaded or popup blocked; picking does not change the webpage. */ }
   }
   function beginPicker() {
     if (session) throw new Error('请先完成或取消正在进行的截图。');
     endPicker();
+    endRangePicker();
     const info = scan();
     const host = document.createElement('div');
     host.setAttribute('data-scrollshot-ui', 'picker');
@@ -215,6 +222,175 @@
     addEventListener('keydown', pickerKey, true);
     for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup']) addEventListener(type, pickerBlock, true);
     paintPicker();
+    return { pageId };
+  }
+  function clearPreview(restorePositions = true) {
+    if (!previewState) return;
+    const saved = previewState;
+    previewState = null;
+    clearTimeout(saved.timer);
+    saved.marker.remove();
+    if (restorePositions && !session) {
+      for (const item of saved.positions) { item.el.scrollTop = item.top; item.el.scrollLeft = item.left; }
+    }
+  }
+  // Lightweight position preview from the popup: jump to a range offset, draw a
+  // line at the top of the visible area for a few seconds, then restore.
+  function previewPosition(targetId, top) {
+    if (session) throw new Error('页面正在截图。');
+    clearPreview(true);
+    const el = resolveTarget(targetId);
+    const positions = [];
+    const seen = new Set();
+    for (let p = el; p; p = parent(p)) if (!seen.has(p)) { positions.push({ el: p, top: p.scrollTop, left: p.scrollLeft }); seen.add(p); }
+    const root = document.scrollingElement;
+    if (root && !seen.has(root)) positions.push({ el: root, top: root.scrollTop, left: root.scrollLeft });
+    el.scrollTop = Math.max(0, Number(top) || 0);
+    const rect = targetId === 'document' ? { x: 0, y: 0, width: innerWidth, height: innerHeight } : visibleRect(el);
+    const marker = document.createElement('div');
+    marker.setAttribute('data-scrollshot-ui', 'preview');
+    marker.style.cssText = `all:initial;position:fixed;z-index:2147483647;left:${rect.x}px;top:${rect.y}px;width:${rect.width}px;height:4px;background:#ff5252;box-shadow:0 0 0 1px #fff8;pointer-events:none`;
+    document.documentElement.appendChild(marker);
+    previewState = { marker, positions, timer: setTimeout(() => clearPreview(true), 3000) };
+    return { top: el.scrollTop };
+  }
+  function endRangePicker() {
+    if (!rangePicker) return;
+    const old = rangePicker;
+    rangePicker = null;
+    old.host.remove();
+    clearTimeout(old.timer);
+    if (old.frame) cancelAnimationFrame(old.frame);
+    removeEventListener('scroll', rangeBarScroll, true);
+    removeEventListener('click', rangeBarClick, true);
+    removeEventListener('keydown', rangeBarKey, true);
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup']) removeEventListener(type, rangeBarBlock, true);
+  }
+  function rangeBarBlock(event) {
+    if (event.composedPath().some(node => node?.dataset?.scrollshotRangeBar)) return;
+    pickerBlock(event);
+  }
+  function paintRangeBar() {
+    if (!rangePicker) return;
+    const { el, targetId } = rangePicker;
+    if (!el.isConnected) { endRangePicker(); return; }
+    const total = Math.max(1, el.scrollHeight);
+    const current = el.scrollTop;
+    const markerValue = rangePicker.marker ?? current;
+    rangePicker.readout.textContent = i18n.translate(language, 'rangeCurrent',
+      { current: Math.round(current).toLocaleString(), total: Math.round(total).toLocaleString(), percent: Math.round(current / total * 100) });
+    rangePicker.markerLabel.textContent = i18n.translate(language, 'rangeMarker', { value: Math.round(markerValue).toLocaleString() });
+    rangePicker.fill.style.width = `${Math.min(100, current / total * 100)}%`;
+    rangePicker.markerDot.style.left = `${Math.min(100, markerValue / total * 100)}%`;
+    const rect = targetId === 'document' ? { x: 0, y: 0, width: innerWidth, height: innerHeight } : visibleRect(el);
+    const line = rangePicker.line;
+    if (rangePicker.marker === null) {
+      line.style.display = 'none';
+    } else {
+      const y = rect.y + (rangePicker.marker - current);
+      line.style.display = 'block';
+      line.style.left = `${rect.x}px`;
+      line.style.top = `${y}px`;
+      line.style.width = `${rect.width}px`;
+      line.style.opacity = y >= rect.y && y < rect.y + rect.height ? '1' : '0.25';
+    }
+  }
+  function rangeBarScroll() {
+    if (!rangePicker || rangePicker.frame) return;
+    rangePicker.frame = requestAnimationFrame(() => {
+      if (!rangePicker) return;
+      rangePicker.frame = null;
+      paintRangeBar();
+    });
+  }
+  function rangeBarClick(event) {
+    if (!rangePicker || event.button !== 0) return;
+    if (event.composedPath().some(node => node?.dataset?.scrollshotRangeBar)) return;
+    pickerBlock(event);
+    const { el, targetId } = rangePicker;
+    const rect = targetId === 'document' ? { x: 0, y: 0, width: innerWidth, height: innerHeight } : visibleRect(el);
+    rangePicker.marker = Math.min(el.scrollHeight, Math.max(0, el.scrollTop + event.clientY - rect.y));
+    paintRangeBar();
+  }
+  function rangeBarKey(event) {
+    if (!rangePicker) return;
+    if (event.key === 'Escape') { pickerBlock(event); endRangePicker(); }
+    else if (event.key === 's' || event.key === 'S') assignRange('start');
+    else if (event.key === 'e' || event.key === 'E') assignRange('end');
+  }
+  async function assignRange(kind) {
+    if (!rangePicker) return;
+    const value = Math.round(rangePicker.marker ?? rangePicker.el.scrollTop);
+    try {
+      await chrome.runtime.sendMessage({ destination: 'background', command: 'rangePicked', pageId, targetId: rangePicker.targetId, kind, value });
+    } catch { /* popup can be reopened manually; values persist in session storage */ }
+    paintRangeBar();
+  }
+  // Floating range bar: scroll freely, optionally click a line to mark it, then
+  // assign the marker (or the viewport top) as the capture start/end.
+  function beginRangePicker(targetId) {
+    if (session) throw new Error('页面正在截图。');
+    endPicker();
+    endRangePicker();
+    clearPreview(true);
+    const el = resolveTarget(targetId);
+    const host = document.createElement('div');
+    host.setAttribute('data-scrollshot-ui', 'range-picker');
+    host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none';
+    const shadow = host.attachShadow({ mode: 'closed' });
+    const bar = document.createElement('div');
+    bar.dataset.scrollshotRangeBar = '1';
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(560px,92vw);box-sizing:border-box;padding:12px 16px;border-radius:12px;background:#123e35;color:white;font:13px/1.6 system-ui;pointer-events:auto;box-shadow:0 8px 30px #0005';
+    const title = document.createElement('div');
+    title.style.cssText = 'font-weight:600;margin-bottom:4px';
+    const readout = document.createElement('div');
+    const markerLabel = document.createElement('div');
+    markerLabel.style.cssText = 'opacity:.85;font-size:12px';
+    const track = document.createElement('div');
+    track.style.cssText = 'position:relative;height:6px;border-radius:3px;background:#ffffff33;margin:10px 0 4px';
+    const fill = document.createElement('div');
+    fill.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:0;background:#17a98e;border-radius:3px';
+    const markerDot = document.createElement('div');
+    markerDot.style.cssText = 'position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#ff5252;transform:translate(-50%,-50%);border:2px solid white';
+    track.append(fill, markerDot);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
+    const makeButton = () => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.style.cssText = 'border:1px solid #ffffff55;background:#ffffff14;color:white;border-radius:7px;padding:6px 12px;font:12px system-ui;cursor:pointer';
+      return button;
+    };
+    const startBtn = makeButton();
+    const endBtn = makeButton();
+    const doneBtn = makeButton();
+    row.append(startBtn, endBtn, doneBtn);
+    bar.append(title, readout, markerLabel, track, row);
+    const line = document.createElement('div');
+    line.style.cssText = 'position:fixed;height:3px;background:#ff5252;pointer-events:none;display:none';
+    shadow.append(bar, line);
+    document.documentElement.appendChild(host);
+    rangePicker = { host, el, targetId, readout, markerLabel, fill, markerDot, line, marker: null, frame: null,
+      timer: setTimeout(endRangePicker, 120000) };
+    const paintLabels = () => {
+      title.textContent = i18n.translate(language, 'rangeBarTitle');
+      startBtn.textContent = i18n.translate(language, 'setAsStart');
+      endBtn.textContent = i18n.translate(language, 'setAsEnd');
+      doneBtn.textContent = i18n.translate(language, 'rangeFinish');
+    };
+    rangePicker.paintLabels = paintLabels;
+    paintLabels();
+    startBtn.addEventListener('click', () => assignRange('start'));
+    endBtn.addEventListener('click', () => assignRange('end'));
+    doneBtn.addEventListener('click', () => {
+      endRangePicker();
+      chrome.runtime.sendMessage({ destination: 'background', command: 'rangeFinished' }).catch(() => {});
+    });
+    addEventListener('scroll', rangeBarScroll, true);
+    addEventListener('click', rangeBarClick, true);
+    addEventListener('keydown', rangeBarKey, true);
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup']) addEventListener(type, rangeBarBlock, true);
+    paintRangeBar();
     return { pageId };
   }
   function resolveTarget(id) {
@@ -308,6 +484,23 @@
   }
   function blockInput(event) { if (event.cancelable) event.preventDefault(); }
   function blockKeys(event) {
+    // Capture shortcuts (session only): Ctrl+Shift+Y pause/resume, Ctrl+Shift+E end & save.
+    if (session && event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey) {
+      const code = event.code || '';
+      const key = (event.key || '').toLowerCase();
+      if (code === 'KeyY' || key === 'y') {
+        pickerBlock(event);
+        chrome.runtime.sendMessage({ destination: 'background', command: 'togglePause', jobId: session.id })
+          .then(reply => { if (reply?.ok) showToast(i18n.translate(language, reply.data?.paused ? 'paused' : 'resumed')); })
+          .catch(() => {});
+        return;
+      }
+      if (code === 'KeyE' || key === 'e') {
+        pickerBlock(event);
+        chrome.runtime.sendMessage({ destination: 'background', command: 'finishPartial', jobId: session.id }).catch(() => {});
+        return;
+      }
+    }
     if (event.key === 'Escape') {
       const id = session?.id;
       restore();
@@ -363,6 +556,8 @@
   async function prepare(message) {
     restore();
     endPicker();
+    endRangePicker();
+    clearPreview(false);
     clearHighlight();
     const el = resolveTarget(message.targetId);
     const positions = [];
@@ -423,6 +618,8 @@
       const el = resolveTarget(message.targetId);
       return { pageId, target: regionInfo(el, true) };
     }
+    if (message.command === 'previewPosition') return previewPosition(message.targetId, message.top);
+    if (message.command === 'rangePick') return beginRangePicker(message.targetId);
     if (message.command === 'highlight') {
       clearHighlight();
       const el = resolveTarget(message.targetId);
@@ -457,7 +654,7 @@
   };
   chrome.runtime.onMessage.addListener(onMessage);
   window.__scrollShotAgent = { version: AGENT_VERSION, dispose() {
-    restore(); endPicker(); clearHighlight(); chrome.runtime.onMessage.removeListener(onMessage);
+    restore(); endPicker(); endRangePicker(); clearPreview(false); clearHighlight(); chrome.runtime.onMessage.removeListener(onMessage);
     chrome.storage.onChanged.removeListener(languageChanged);
   } };
 })();
